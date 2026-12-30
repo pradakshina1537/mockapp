@@ -54,14 +54,11 @@ class AppState extends ChangeNotifier {
   /// Creates an [AppState] backed by [storage], an optional [quizEngine], and
   /// an optional [themeController].
   AppState({
-    required ProgressStorageService storage,
-    QuizEngine quizEngine = const QuizEngine(),
-    ThemeController? themeController,
+    required this._storage,
+    this._quizEngine = const QuizEngine(),
+    this._themeController,
     DateTime Function()? clock,
-  })  : _storage = storage,
-        _quizEngine = quizEngine,
-        _themeController = themeController,
-        _clock = clock ?? DateTime.now;
+  }) : _clock = clock ?? DateTime.now;
 
   final ProgressStorageService _storage;
   final QuizEngine _quizEngine;
