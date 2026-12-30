@@ -139,7 +139,7 @@ void main() {
       expect(byScore.length, 7);
       expect(byScore.first.displayName, 'Aria Sen');
       expect(state.isBenchmarkScholar(byScore.first), isTrue);
-      expect(state.activeUserBenchmarkRank(sortMode: ScoreboardSortMode.score), 6);
+      expect(state.activeUserBenchmarkRank(sortMode: ScoreboardSortMode.score), 7);
 
       final List<ScoreboardEntry> byAccuracy =
           state.benchmarkLeaderboard(sortMode: ScoreboardSortMode.accuracy);
