@@ -1,4 +1,3 @@
-import 'package:mockapp/data/heritage_categories_data.dart';
 import 'package:mockapp/data/topics_part_one.dart';
 import 'package:mockapp/data/topics_part_two.dart';
 import 'package:mockapp/models/heritage_topic.dart';
