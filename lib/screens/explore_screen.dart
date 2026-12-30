@@ -101,6 +101,17 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             !widget.appState.bookmarkedOnly,
                           ),
                 ),
+                const SizedBox(width: 8),
+                Chip(
+                  avatar: Icon(
+                    Icons.check_circle_outline,
+                    size: 16,
+                    color: feedback.success,
+                  ),
+                  label: Text(
+                    '${widget.appState.studiedTopics.length}/${heritageTopics.length}',
+                  ),
+                ),
                 const Spacer(),
                 FilledButton.tonalIcon(
                   onPressed: topics.isEmpty
@@ -220,18 +231,23 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     const SizedBox(height: 12),
                     Row(
                       children: <Widget>[
-                        FilledButton.icon(
-                          onPressed: () => _openTopic(spotlight),
-                          icon: const Icon(Icons.menu_book_outlined, size: 18),
-                          label: const Text('Read Spotlight'),
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: () => _openTopic(spotlight),
+                            icon: const Icon(Icons.menu_book_outlined, size: 18),
+                            label: const Text('Read Spotlight'),
+                          ),
                         ),
                         const SizedBox(width: 10),
-                        OutlinedButton(
-                          onPressed: () => _launchFlashcards(
-                            <HeritageTopic>[spotlight],
-                            spotlight.title,
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () => _launchFlashcards(
+                              <HeritageTopic>[spotlight],
+                              spotlight.title,
+                            ),
+                            icon: const Icon(Icons.style_outlined, size: 18),
+                            label: const Text('Quick Cards'),
                           ),
-                          child: const Text('Quick Cards'),
                         ),
                       ],
                     ),

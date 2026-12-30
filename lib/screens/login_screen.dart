@@ -7,7 +7,8 @@ import 'package:mockapp/widgets/heritage_avatar_badge.dart';
 import 'package:mockapp/widgets/heritage_logo.dart';
 
 /// Authentication, registration, and guest-entry screen using [HeritageLogo]
-/// and Material 3 Light/Dark surfaces.
+/// with a pinned bottom action bar for convenient one-tap profile creation or
+/// guest exploration.
 class LoginScreen extends StatefulWidget {
   /// Creates [LoginScreen].
   const LoginScreen({required this.appState, super.key});
@@ -23,6 +24,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _pinController = TextEditingController();
   HeritageAvatar _selectedAvatar = HeritageAvatar.terracottaVessel;
+  bool _obscurePin = true;
   String? _errorMessage;
   bool _isBusy = false;
 
@@ -156,11 +158,51 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ],
       ),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerLow,
+            border: Border(top: BorderSide(color: scheme.outlineVariant)),
+          ),
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _isBusy ? null : _handleGuestLogin,
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                      icon: const Icon(Icons.explore_outlined),
+                      label: const Text('Continue as Guest'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: _isBusy ? null : _handleRegister,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                      icon: const Icon(Icons.login),
+                      label: const Text('Create & Enter Archive'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
             children: <Widget>[
               const Center(
                 child: HeritageLogo.login(
@@ -168,7 +210,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   subtitle: 'Heritage & Cultural Learning Archive',
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
               if (_errorMessage != null) ...<Widget>[
                 Container(
                   padding: const EdgeInsets.all(12),
@@ -192,11 +234,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
               ],
               if (savedProfiles.isNotEmpty) ...<Widget>[
-                Text('Saved Profiles', style: theme.textTheme.titleMedium),
-                const SizedBox(height: 10),
+                Text('Quick Sign-In', style: theme.textTheme.titleMedium),
+                const SizedBox(height: 8),
                 ...savedProfiles.map(
                   (LearnerProfile profile) => Padding(
                     padding: const EdgeInsets.only(bottom: 8),
@@ -221,7 +263,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
               ],
               Card(
                 child: Padding(
@@ -246,19 +288,30 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 12),
                       TextField(
                         controller: _pinController,
-                        obscureText: true,
+                        obscureText: _obscurePin,
                         keyboardType: TextInputType.number,
                         maxLength: 4,
                         inputFormatters: <TextInputFormatter>[
                           FilteringTextInputFormatter.digitsOnly,
                         ],
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           labelText: 'Optional 4-Digit PIN',
                           hintText: 'Leave blank for quick sign-in',
-                          prefixIcon: Icon(Icons.pin_outlined),
+                          prefixIcon: const Icon(Icons.pin_outlined),
+                          suffixIcon: IconButton(
+                            tooltip: _obscurePin ? 'Show PIN' : 'Hide PIN',
+                            onPressed: () {
+                              setState(() => _obscurePin = !_obscurePin);
+                            },
+                            icon: Icon(
+                              _obscurePin
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                            ),
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       Text(
                         'Choose Your Heritage Avatar',
                         style: theme.textTheme.labelLarge,
@@ -282,18 +335,6 @@ class _LoginScreenState extends State<LoginScreen> {
                             },
                           );
                         }).toList(),
-                      ),
-                      const SizedBox(height: 18),
-                      FilledButton.icon(
-                        onPressed: _isBusy ? null : _handleRegister,
-                        icon: const Icon(Icons.login),
-                        label: const Text('Create & Enter Archive'),
-                      ),
-                      const SizedBox(height: 10),
-                      OutlinedButton.icon(
-                        onPressed: _isBusy ? null : _handleGuestLogin,
-                        icon: const Icon(Icons.explore_outlined),
-                        label: const Text('Continue as Guest'),
                       ),
                     ],
                   ),
