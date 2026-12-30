@@ -82,10 +82,12 @@ void main() {
     // Filter to South Asia Easy and resize count cleanly.
     await tester.tap(find.text('South Asia'));
     await tester.pump();
+    await tester.drag(find.byType(ListView), const Offset(0, -200));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Easy'));
     await tester.pump();
 
-    await tester.drag(find.byType(ListView), const Offset(0, -450));
+    await tester.drag(find.byType(ListView), const Offset(0, -250));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Decrease question count'));
@@ -139,6 +141,8 @@ void main() {
 
     expect(find.text('00:02'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -250));
     await tester.pumpAndSettle();
 
     expect(find.text('Timed Out'), findsOneWidget);
