@@ -45,7 +45,7 @@ class _HomeShellState extends State<HomeShell> {
 
         return Scaffold(
           appBar: AppBar(
-            title: const HeritageLogo.header(title: 'mockapp'),
+            title: const HeritageLogo.header(title: 'Mindora'),
             actions: <Widget>[
               if (profile != null)
                 Padding(

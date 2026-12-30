@@ -164,7 +164,7 @@ class _LoginScreenState extends State<LoginScreen> {
             children: <Widget>[
               const Center(
                 child: HeritageLogo.login(
-                  title: 'mockapp',
+                  title: 'Mindora',
                   subtitle: 'Heritage & Cultural Learning Archive',
                 ),
               ),
