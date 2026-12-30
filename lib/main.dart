@@ -8,5 +8,5 @@ Future<void> main() async {
   final ProgressStorageService storage = await ProgressStorageService.create();
   final AppState appState = AppState(storage: storage);
   await appState.hydrate();
-  runApp(MockApp(appState: appState));
+  runApp(HeritageQuizApp(appState: appState));
 }

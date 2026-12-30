@@ -4,11 +4,14 @@ import 'package:mockapp/screens/login_screen.dart';
 import 'package:mockapp/state/app_state.dart';
 import 'package:mockapp/theme/app_theme.dart';
 
-/// Root widget for MockApp, wired to Material 3 light/dark themes and
-/// [AppState]-managed authentication and navigation.
-class MockApp extends StatelessWidget {
-  /// Creates the root [MockApp].
-  const MockApp({required this.appState, super.key});
+/// Backward-compatible alias for [HeritageQuizApp].
+typedef MockApp = HeritageQuizApp;
+
+/// Root widget for Mindora, reactively switching between [LoginScreen] and
+/// [HomeShell] while applying the active Material 3 [ThemeMode].
+class HeritageQuizApp extends StatelessWidget {
+  /// Creates the root [HeritageQuizApp].
+  const HeritageQuizApp({required this.appState, super.key});
 
   /// Central application state.
   final AppState appState;
@@ -19,7 +22,7 @@ class MockApp extends StatelessWidget {
       listenable: appState,
       builder: (BuildContext context, Widget? child) {
         return MaterialApp(
-          title: 'mockapp',
+          title: 'Mindora',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,

@@ -4,7 +4,7 @@ import 'package:mockapp/data/heritage_topics_data.dart';
 import 'package:mockapp/models/category_mastery.dart';
 import 'package:mockapp/models/quiz_attempt.dart';
 import 'package:mockapp/models/quiz_question.dart';
-import 'package:mockapp/screens/progress_tab.dart';
+import 'package:mockapp/screens/progress_screen.dart';
 import 'package:mockapp/screens/quiz_results_screen.dart';
 import 'package:mockapp/screens/quiz_runner_screen.dart';
 import 'package:mockapp/screens/quiz_setup_screen.dart';
@@ -241,7 +241,7 @@ void main() {
       MaterialApp(
         theme: AppTheme.lightTheme,
         home: Scaffold(
-          body: ProgressTab(appState: appState),
+          body: ProgressScreen(appState: appState),
         ),
       ),
     );

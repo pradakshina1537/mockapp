@@ -74,6 +74,9 @@ class _QuizSetupScreenState extends State<QuizSetupScreen> {
           questions: sessionPool,
           mode: _selectedMode,
           difficulty: _selectedDifficulty,
+          perQuestionSeconds: _selectedMode == QuizMode.timed
+              ? widget.appState.perQuestionSeconds
+              : null,
           totalTimeLimitSeconds: _selectedMode == QuizMode.timed
               ? widget.appState.timerDurationSeconds
               : null,
