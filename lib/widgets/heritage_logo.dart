@@ -10,11 +10,11 @@ enum HeritageLogoLayout {
   vertical,
 }
 
-/// Reusable heritage brand emblem and wordmark for headers and login screens.
+/// Reusable Mindora heritage emblem and wordmark for headers and login screens.
 class HeritageLogo extends StatelessWidget {
   /// Creates a customizable [HeritageLogo].
   const HeritageLogo({
-    this.title = 'mockapp',
+    this.title = 'Mindora',
     this.subtitle,
     this.layout = HeritageLogoLayout.horizontal,
     this.emblemSize = 40,
@@ -24,7 +24,7 @@ class HeritageLogo extends StatelessWidget {
 
   /// Compact header variant sized for [AppBar] titles and toolbars.
   const HeritageLogo.header({
-    this.title = 'mockapp',
+    this.title = 'Mindora',
     this.subtitle,
     this.emblemSize = 32,
     this.showWordmark = true,
@@ -33,9 +33,9 @@ class HeritageLogo extends StatelessWidget {
 
   /// Prominent stacked variant sized for login and onboarding headers.
   const HeritageLogo.login({
-    this.title = 'mockapp',
+    this.title = 'Mindora',
     this.subtitle = 'Heritage & Cultural Archive',
-    this.emblemSize = 72,
+    this.emblemSize = 76,
     this.showWordmark = true,
     super.key,
   }) : layout = HeritageLogoLayout.vertical;
@@ -128,7 +128,7 @@ class HeritageLogo extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           emblem,
-          SizedBox(height: emblemSize * 0.2),
+          SizedBox(height: emblemSize * 0.18),
           wordmark,
         ],
       );
@@ -187,10 +187,10 @@ class _HeritageEmblemPainter extends CustomPainter {
     );
 
     // Classical heritage arch silhouette in Terracotta.
-    final double archWidth = w * 0.46;
+    final double archWidth = w * 0.48;
     final double archLeft = center.dx - archWidth / 2;
-    final double archBottom = h * 0.78;
-    final double archSpringY = h * 0.48;
+    final double archBottom = h * 0.77;
+    final double archSpringY = h * 0.46;
     final Path archPath = Path()
       ..moveTo(archLeft, archBottom)
       ..lineTo(archLeft, archSpringY)
@@ -202,17 +202,32 @@ class _HeritageEmblemPainter extends CustomPainter {
       ..close();
     canvas.drawPath(archPath, Paint()..color = terracotta);
 
-    // Central Antique Gold medallion / keystone.
+    // Inner portal pillar cutout in Deep Slate for clean architectural depth.
+    final double innerArchW = w * 0.24;
+    final double innerArchLeft = center.dx - innerArchW / 2;
+    final double innerSpringY = h * 0.56;
+    final Path innerPortal = Path()
+      ..moveTo(innerArchLeft, archBottom)
+      ..lineTo(innerArchLeft, innerSpringY)
+      ..arcToPoint(
+        Offset(innerArchLeft + innerArchW, innerSpringY),
+        radius: Radius.circular(innerArchW / 2),
+      )
+      ..lineTo(innerArchLeft + innerArchW, archBottom)
+      ..close();
+    canvas.drawPath(innerPortal, Paint()..color = deepSlate);
+
+    // Gilded keystone sun medallion above the inner portal.
     canvas.drawCircle(
-      Offset(center.dx, h * 0.42),
-      radius * 0.15,
+      Offset(center.dx, h * 0.36),
+      radius * 0.13,
       Paint()..color = antiqueGold,
     );
 
     // Base threshold plinth line in contrasting surface ink.
     canvas.drawLine(
-      Offset(w * 0.24, archBottom),
-      Offset(w * 0.76, archBottom),
+      Offset(w * 0.22, archBottom),
+      Offset(w * 0.78, archBottom),
       Paint()
         ..color = surface
         ..strokeCap = StrokeCap.round
