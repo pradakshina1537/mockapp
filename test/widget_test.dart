@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mockapp/app.dart';
+import 'package:mockapp/services/progress_storage_service.dart';
+import 'package:mockapp/state/app_state.dart';
 import 'package:mockapp/theme/app_colors.dart';
 import 'package:mockapp/theme/app_theme.dart';
 import 'package:mockapp/theme/heritage_feedback.dart';
@@ -59,20 +61,20 @@ void main() {
     });
   });
 
-  testWidgets('MockApp switches and persists theme mode from UI', (WidgetTester tester) async {
+  testWidgets('MockApp switches and persists theme mode from LoginScreen', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    final ThemeController controller = await ThemeController.load();
+    final ProgressStorageService storage = await ProgressStorageService.create();
+    final AppState appState = AppState(storage: storage);
+    await appState.hydrate();
 
-    await tester.pumpWidget(MockApp(themeController: controller));
-    expect(find.text('Terracotta'), findsOneWidget);
-    expect(find.text('Deep Slate'), findsOneWidget);
-    expect(find.text('Antique Gold'), findsOneWidget);
-    expect(find.text('Heritage Feedback'), findsOneWidget);
+    await tester.pumpWidget(MockApp(appState: appState));
+    expect(find.text('Create Learner Profile'), findsOneWidget);
+    expect(find.text('Continue as Guest'), findsOneWidget);
 
-    await tester.tap(find.text('Dark'));
+    await tester.tap(find.byIcon(Icons.dark_mode_outlined));
     await tester.pumpAndSettle();
 
-    expect(controller.themeMode, ThemeMode.dark);
-    expect(find.text('Charcoal'), findsOneWidget);
+    expect(appState.themeMode, ThemeMode.dark);
+    expect(storage.loadThemeMode(), ThemeMode.dark);
   });
 }
