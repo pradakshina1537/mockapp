@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mockapp/theme/app_theme.dart';
 import 'package:mockapp/theme/heritage_feedback.dart';
 import 'package:mockapp/theme/theme_controller.dart';
+import 'package:mockapp/widgets/heritage_logo.dart';
 
 /// Root widget for MockApp, wired to Material 3 light/dark themes and
 /// [SharedPreferences]-backed theme persistence.
@@ -48,7 +49,7 @@ class ThemeShowcasePage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('mockapp'),
+        title: const HeritageLogo.header(title: 'mockapp'),
         actions: <Widget>[
           IconButton(
             tooltip: isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme',
@@ -62,6 +63,15 @@ class ThemeShowcasePage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: <Widget>[
+          const Center(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: 20),
+              child: HeritageLogo.login(
+                title: 'mockapp',
+                subtitle: 'Heritage & Cultural Archive',
+              ),
+            ),
+          ),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
