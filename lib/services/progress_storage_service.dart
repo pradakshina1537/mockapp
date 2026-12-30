@@ -31,11 +31,15 @@ class ProgressStorageService {
   static const String _xpPrefix = 'xp_';
   static const String _streakPrefix = 'streak_';
   static const String _timerDurationSecondsKey = 'timer_duration_seconds';
+  static const String _perQuestionSecondsKey = 'per_question_seconds';
   static const String _timerDurationsMapKey = 'timer_durations_by_difficulty';
   static const String _fallbackScope = 'guest';
 
   /// Default timed-quiz duration in seconds when none is stored.
   static const int defaultTimerDurationSeconds = 300;
+
+  /// Default per-question countdown seconds when none is stored.
+  static const int defaultPerQuestionSeconds = 30;
 
   /// Default per-difficulty timer durations in seconds.
   static const Map<QuizDifficulty, int> defaultDifficultyTimerDurations =
@@ -357,6 +361,16 @@ class ProgressStorageService {
   Future<void> saveTimerDurationSeconds(int seconds) => _prefs.setInt(
         _timerDurationSecondsKey,
         seconds < 10 ? 10 : seconds,
+      );
+
+  /// Returns the default per-question timed duration in seconds.
+  int loadPerQuestionSeconds() =>
+      _prefs.getInt(_perQuestionSecondsKey) ?? defaultPerQuestionSeconds;
+
+  /// Persists the per-question timed duration in seconds (minimum 5s).
+  Future<void> savePerQuestionSeconds(int seconds) => _prefs.setInt(
+        _perQuestionSecondsKey,
+        seconds < 5 ? 5 : seconds,
       );
 
   /// Returns persisted per-difficulty timer durations in seconds.

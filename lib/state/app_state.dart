@@ -89,6 +89,7 @@ class AppState extends ChangeNotifier {
 
   ThemeMode _themeMode = ThemeMode.system;
   int _timerDurationSeconds = ProgressStorageService.defaultTimerDurationSeconds;
+  int _perQuestionSeconds = ProgressStorageService.defaultPerQuestionSeconds;
   Map<QuizDifficulty, int> _timerDurations =
       ProgressStorageService.defaultDifficultyTimerDurations;
 
@@ -151,6 +152,9 @@ class AppState extends ChangeNotifier {
 
   /// Default timed-quiz duration in seconds.
   int get timerDurationSeconds => _timerDurationSeconds;
+
+  /// Timed seconds allowed per question in timed quizzes.
+  int get perQuestionSeconds => _perQuestionSeconds;
 
   /// Configured per-difficulty timer durations in seconds.
   Map<QuizDifficulty, int> get timerDurations => _timerDurations;
@@ -487,6 +491,7 @@ class AppState extends ChangeNotifier {
       await _themeController.setThemeMode(_themeMode);
     }
     _timerDurationSeconds = _storage.loadTimerDurationSeconds();
+    _perQuestionSeconds = _storage.loadPerQuestionSeconds();
     _timerDurations = _storage.loadTimerDurations();
 
     _loadActiveUserProgress();
@@ -886,6 +891,35 @@ class AppState extends ChangeNotifier {
   Future<void> setTimerDurationSeconds(int seconds) async {
     await _storage.saveTimerDurationSeconds(seconds);
     _timerDurationSeconds = _storage.loadTimerDurationSeconds();
+    notifyListeners();
+  }
+
+  /// Updates and persists the timed seconds-per-question setting.
+  Future<void> setPerQuestionSeconds(int seconds) async {
+    await _storage.savePerQuestionSeconds(seconds);
+    _perQuestionSeconds = _storage.loadPerQuestionSeconds();
+    notifyListeners();
+  }
+
+  /// Clears all study and quiz progress for the active learner while keeping
+  /// their profile and theme settings intact.
+  Future<void> resetActiveUserProgress() async {
+    final String? uid = _activeUserId;
+    if (uid != null) {
+      await _storage.clearUserProgress(uid);
+      final LearnerProfile? current = activeProfile;
+      if (current != null) {
+        await _storage.upsertProfile(
+          current.copyWith(
+            totalPoints: 0,
+            earnedBadgeIds: const <String>[],
+            lastActiveAt: _clock().toUtc(),
+          ),
+        );
+        _profiles = _storage.loadProfiles();
+      }
+    }
+    _loadActiveUserProgress();
     notifyListeners();
   }
 
