@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mockapp/models/learner_profile.dart';
 import 'package:mockapp/screens/explore_screen.dart';
 import 'package:mockapp/screens/progress_tab.dart';
-import 'package:mockapp/screens/quiz_tab.dart';
+import 'package:mockapp/screens/quiz_setup_screen.dart';
 import 'package:mockapp/screens/saved_tab.dart';
-import 'package:mockapp/screens/scores_tab.dart';
+import 'package:mockapp/screens/scoreboard_screen.dart';
 import 'package:mockapp/state/app_state.dart';
 import 'package:mockapp/widgets/heritage_avatar_badge.dart';
 import 'package:mockapp/widgets/heritage_logo.dart';
@@ -83,9 +83,15 @@ class _HomeShellState extends State<HomeShell> {
                 onOpenSavedTab: () => _selectTab(4),
                 onStartTopicQuiz: (_) => _selectTab(1),
               ),
-              QuizTab(appState: widget.appState),
-              ScoresTab(appState: widget.appState),
-              ProgressTab(appState: widget.appState),
+              QuizSetupScreen(appState: widget.appState),
+              ScoreboardScreen(appState: widget.appState),
+              ProgressTab(
+                appState: widget.appState,
+                onSelectRegion: (String region) {
+                  widget.appState.setRegionFilter(region);
+                  _selectTab(0);
+                },
+              ),
               SavedTab(appState: widget.appState),
             ],
           ),

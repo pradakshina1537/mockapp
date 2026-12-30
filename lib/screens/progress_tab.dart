@@ -3,15 +3,24 @@ import 'package:mockapp/models/category_mastery.dart';
 import 'package:mockapp/models/heritage_badge.dart';
 import 'package:mockapp/state/app_state.dart';
 import 'package:mockapp/theme/heritage_feedback.dart';
+import 'package:mockapp/widgets/category_mastery_card.dart';
+import 'package:mockapp/widgets/score_trend_chart.dart';
 
-/// Displays rank title progression, daily streak, domain mastery across all 10
-/// heritage categories, and unlocked/locked [HeritageBadge] milestones.
+/// Displays rank title progression, daily streak, [ScoreTrendChart], domain
+/// [CategoryMasteryCard] list across all 10 heritage categories, and badges.
 class ProgressTab extends StatelessWidget {
   /// Creates [ProgressTab].
-  const ProgressTab({required this.appState, super.key});
+  const ProgressTab({
+    required this.appState,
+    this.onSelectRegion,
+    super.key,
+  });
 
   /// Central application state.
   final AppState appState;
+
+  /// Optional callback when tapping a [CategoryMasteryCard].
+  final ValueChanged<String>? onSelectRegion;
 
   @override
   Widget build(BuildContext context) {
@@ -89,52 +98,19 @@ class ProgressTab extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(height: 16),
+            ScoreTrendChart(attempts: appState.quizAttempts),
             const SizedBox(height: 18),
             Text('Category Mastery', style: theme.textTheme.titleMedium),
             const SizedBox(height: 10),
             ...masteries.map(
               (CategoryMastery m) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: <Widget>[
-                            Expanded(
-                              child: Text(
-                                m.domain.region,
-                                style: theme.textTheme.titleSmall,
-                              ),
-                            ),
-                            Text(
-                              '${m.masteryPercentage}%',
-                              style: theme.textTheme.labelLarge?.copyWith(
-                                color: scheme.primary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        LinearProgressIndicator(
-                          value: m.masteryScore,
-                          minHeight: 6,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Studied ${m.studiedTopics}/${m.totalTopics} topics • Quiz ${m.quizCorrect}/${m.quizAnswered} correct',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                child: CategoryMasteryCard(
+                  mastery: m,
+                  onTap: onSelectRegion == null
+                      ? null
+                      : () => onSelectRegion!(m.domain.region),
                 ),
               ),
             ),
