@@ -24,6 +24,7 @@ import 'package:mockapp/theme/theme_controller.dart';
 enum ScoreboardSortMode {
   score,
   accuracy,
+  quizzes,
   recent,
 }
 
@@ -383,6 +384,21 @@ class AppState extends ChangeNotifier {
   bool isBenchmarkScholar(ScoreboardEntry entry) =>
       entry.id.startsWith('bench-');
 
+  /// Returns the number of quizzes completed by [entry] for leaderboard display
+  /// and sorting.
+  int quizCountForEntry(ScoreboardEntry entry) {
+    if (!isBenchmarkScholar(entry)) {
+      final int localCount =
+          _storage.loadQuizAttempts(userId: entry.learnerId).length;
+      if (localCount > 0) {
+        return localCount;
+      }
+    }
+    return entry.totalQuestions <= 0
+        ? 0
+        : (entry.totalQuestions / 5).ceil();
+  }
+
   /// Combined offline leaderboard merging [benchmarkScholars] with local
   /// learner scores, sorted according to [sortMode].
   List<ScoreboardEntry> benchmarkLeaderboard({
@@ -398,6 +414,17 @@ class AppState extends ChangeNotifier {
           final int accCmp = b.accuracy.compareTo(a.accuracy);
           if (accCmp != 0) {
             return accCmp;
+          }
+          final int scoreCmp = b.score.compareTo(a.score);
+          if (scoreCmp != 0) {
+            return scoreCmp;
+          }
+          return a.achievedAt.compareTo(b.achievedAt);
+        case ScoreboardSortMode.quizzes:
+          final int quizCmp =
+              quizCountForEntry(b).compareTo(quizCountForEntry(a));
+          if (quizCmp != 0) {
+            return quizCmp;
           }
           final int scoreCmp = b.score.compareTo(a.score);
           if (scoreCmp != 0) {
