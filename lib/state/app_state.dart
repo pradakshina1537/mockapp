@@ -1,8 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:mockapp/data/benchmark_scholars_data.dart';
 import 'package:mockapp/data/heritage_badges_data.dart';
 import 'package:mockapp/data/heritage_topics_data.dart';
+import 'package:mockapp/data/quiz_questions_data.dart';
+import 'package:mockapp/models/category_mastery.dart';
 import 'package:mockapp/models/heritage_badge.dart';
 import 'package:mockapp/models/heritage_topic.dart';
 import 'package:mockapp/models/learner_profile.dart';
@@ -16,6 +19,13 @@ import 'package:mockapp/models/scoreboard_entry.dart';
 import 'package:mockapp/services/progress_storage_service.dart';
 import 'package:mockapp/services/quiz_engine.dart';
 import 'package:mockapp/theme/theme_controller.dart';
+
+/// Sorting criteria for the combined offline benchmark scholar leaderboard.
+enum ScoreboardSortMode {
+  score,
+  accuracy,
+  recent,
+}
 
 /// Result returned by profile login and registration operations on [AppState].
 @immutable
@@ -301,6 +311,134 @@ class AppState extends ChangeNotifier {
       entries: entries,
       updatedAt: _clock().toUtc(),
     );
+  }
+
+  /// Bonus XP awarded when completing a flashcard deck session.
+  static const int flashcardDeckBonusXp = 15;
+
+  /// Computes per-domain [CategoryMastery] across all 10 heritage domains.
+  List<CategoryMastery> get categoryMasteries {
+    final Map<String, String> regionByQuestionId = <String, String>{};
+    for (final QuizQuestion question in quizQuestions) {
+      final HeritageTopic? topic = topicById(question.topicId);
+      if (topic != null) {
+        regionByQuestionId[question.id] = topic.region;
+      }
+    }
+
+    final Map<String, int> answeredByRegion = <String, int>{};
+    final Map<String, int> correctByRegion = <String, int>{};
+
+    for (final QuizAttempt attempt in _quizAttempts) {
+      for (final QuizAnswer answer in attempt.answers) {
+        final String? region = regionByQuestionId[answer.questionId];
+        if (region == null) {
+          continue;
+        }
+        answeredByRegion[region] = (answeredByRegion[region] ?? 0) + 1;
+        if (answer.isCorrect) {
+          correctByRegion[region] = (correctByRegion[region] ?? 0) + 1;
+        }
+      }
+    }
+
+    return heritageDomains.map((HeritageDomain domain) {
+      final List<HeritageTopic> domainTopics = topicsForRegion(domain.region);
+      final int studiedCount = domainTopics
+          .where((HeritageTopic t) => _studiedTopics.contains(t.id))
+          .length;
+      return CategoryMastery(
+        domain: domain,
+        totalTopics: domainTopics.length,
+        studiedTopics: studiedCount,
+        quizAnswered: answeredByRegion[domain.region] ?? 0,
+        quizCorrect: correctByRegion[domain.region] ?? 0,
+      );
+    }).toList(growable: false);
+  }
+
+  /// Accuracy change (`latest - previous`) across the learner's two most recent
+  /// non-empty quiz attempts, or `null` if fewer than 2 attempts exist.
+  double? get improvementDelta {
+    final List<QuizAttempt> scored = _quizAttempts
+        .where((QuizAttempt a) => a.totalQuestions > 0)
+        .toList(growable: false);
+    if (scored.length < 2) {
+      return null;
+    }
+    final QuizAttempt previous = scored[scored.length - 2];
+    final QuizAttempt latest = scored.last;
+    return latest.accuracy - previous.accuracy;
+  }
+
+  /// Rounded percentage-point improvement delta (e.g. `+15` or `-10`), or
+  /// `null` when fewer than 2 scored attempts exist.
+  int? get improvementDeltaPercent {
+    final double? delta = improvementDelta;
+    return delta == null ? null : (delta * 100).round();
+  }
+
+  /// Returns whether [entry] originates from the offline [benchmarkScholars]
+  /// seed list rather than a local learner profile.
+  bool isBenchmarkScholar(ScoreboardEntry entry) =>
+      entry.id.startsWith('bench-');
+
+  /// Combined offline leaderboard merging [benchmarkScholars] with local
+  /// learner scores, sorted according to [sortMode].
+  List<ScoreboardEntry> benchmarkLeaderboard({
+    ScoreboardSortMode sortMode = ScoreboardSortMode.score,
+  }) {
+    final List<ScoreboardEntry> combined = <ScoreboardEntry>[
+      ...benchmarkScholars,
+      ...scoreboard.entries,
+    ];
+    combined.sort((ScoreboardEntry a, ScoreboardEntry b) {
+      switch (sortMode) {
+        case ScoreboardSortMode.accuracy:
+          final int accCmp = b.accuracy.compareTo(a.accuracy);
+          if (accCmp != 0) {
+            return accCmp;
+          }
+          final int scoreCmp = b.score.compareTo(a.score);
+          if (scoreCmp != 0) {
+            return scoreCmp;
+          }
+          return a.achievedAt.compareTo(b.achievedAt);
+        case ScoreboardSortMode.recent:
+          final int dateCmp = b.achievedAt.compareTo(a.achievedAt);
+          if (dateCmp != 0) {
+            return dateCmp;
+          }
+          return b.score.compareTo(a.score);
+        case ScoreboardSortMode.score:
+          final int scoreCmp = b.score.compareTo(a.score);
+          if (scoreCmp != 0) {
+            return scoreCmp;
+          }
+          final int accCmp = b.accuracy.compareTo(a.accuracy);
+          if (accCmp != 0) {
+            return accCmp;
+          }
+          return a.achievedAt.compareTo(b.achievedAt);
+      }
+    });
+    return List<ScoreboardEntry>.unmodifiable(combined);
+  }
+
+  /// Returns the active learner's 1-based rank on [benchmarkLeaderboard], or
+  /// `null` if not yet ranked.
+  int? activeUserBenchmarkRank({
+    ScoreboardSortMode sortMode = ScoreboardSortMode.score,
+  }) {
+    final String? uid = _activeUserId;
+    if (uid == null) {
+      return null;
+    }
+    final List<ScoreboardEntry> ranked =
+        benchmarkLeaderboard(sortMode: sortMode);
+    final int idx =
+        ranked.indexWhere((ScoreboardEntry entry) => entry.learnerId == uid);
+    return idx == -1 ? null : idx + 1;
   }
 
   // ---------------------------------------------------------------------------
@@ -627,6 +765,18 @@ class AppState extends ChangeNotifier {
     );
     await _syncBadgesAndProfile();
     notifyListeners();
+  }
+
+  /// Awards [flashcardDeckBonusXp] (+15 XP) on completing a flashcard deck,
+  /// records daily study activity, and updates badges.
+  Future<int> completeFlashcardDeck({int bonusXp = flashcardDeckBonusXp}) async {
+    final String? uid = _activeUserId;
+    final DateTime now = _clock().toUtc();
+    _xp = await _storage.addXp(bonusXp, userId: uid);
+    _streak = await _storage.recordDailyActivity(date: now, userId: uid);
+    await _syncBadgesAndProfile(lastActiveAt: now);
+    notifyListeners();
+    return _xp;
   }
 
   /// Evaluates and persists a completed quiz session, awarding XP, updating
