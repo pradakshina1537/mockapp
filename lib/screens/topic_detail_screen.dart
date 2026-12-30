@@ -7,7 +7,8 @@ import 'package:mockapp/theme/heritage_feedback.dart';
 import 'package:mockapp/widgets/fact_example_tile.dart';
 
 /// Displays a curated [HeritageTopic], its [FactExampleTile] learning cards,
-/// bookmark toggle, studied-topic marking, and quick topic actions.
+/// bookmark toggle, and a thumb-friendly bottom action bar for studied marking,
+/// flashcards, and topic quizzes.
 class TopicDetailScreen extends StatelessWidget {
   /// Creates [TopicDetailScreen].
   const TopicDetailScreen({
@@ -53,6 +54,83 @@ class TopicDetailScreen extends StatelessWidget {
               ),
             ],
           ),
+          bottomNavigationBar: SafeArea(
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerLow,
+                border: Border(top: BorderSide(color: scheme.outlineVariant)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: isStudied
+                          ? null
+                          : () async {
+                              await appState.markTopicStudied(topic.id);
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Topic marked as studied.'),
+                                  ),
+                                );
+                              }
+                            },
+                      icon: Icon(
+                        isStudied ? Icons.check_circle : Icons.task_alt,
+                      ),
+                      label: Text(isStudied ? 'Studied' : 'Mark as Studied'),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => FlashcardsScreen(
+                                  appState: appState,
+                                  topics: <HeritageTopic>[topic],
+                                  deckTitle: topic.title,
+                                ),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.style_outlined, size: 18),
+                          label: const Text('Flashcards'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            if (onStartTopicQuiz != null) {
+                              onStartTopicQuiz!(topic);
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    '$topicQuestionCount offline quiz questions ready for ${topic.title}.',
+                                  ),
+                                ),
+                              );
+                            }
+                          },
+                          icon: const Icon(Icons.quiz_outlined, size: 18),
+                          label: Text('Quiz ($topicQuestionCount)'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
           body: ListView(
             padding: const EdgeInsets.all(20),
             children: <Widget>[
@@ -93,64 +171,7 @@ class TopicDetailScreen extends StatelessWidget {
                     .map((String tag) => Chip(label: Text('#$tag')))
                     .toList(),
               ),
-              const SizedBox(height: 18),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: <Widget>[
-                  FilledButton.icon(
-                    onPressed: isStudied
-                        ? null
-                        : () async {
-                            await appState.markTopicStudied(topic.id);
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Topic marked as studied.'),
-                                ),
-                              );
-                            }
-                          },
-                    icon: Icon(
-                      isStudied ? Icons.check_circle : Icons.task_alt,
-                    ),
-                    label: Text(isStudied ? 'Studied' : 'Mark as Studied'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => FlashcardsScreen(
-                            appState: appState,
-                            topics: <HeritageTopic>[topic],
-                            deckTitle: topic.title,
-                          ),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.style_outlined),
-                    label: const Text('Flashcards'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () {
-                      if (onStartTopicQuiz != null) {
-                        onStartTopicQuiz!(topic);
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              '$topicQuestionCount offline quiz questions ready for ${topic.title}.',
-                            ),
-                          ),
-                        );
-                      }
-                    },
-                    icon: const Icon(Icons.quiz_outlined),
-                    label: Text('Quiz ($topicQuestionCount)'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
               Text(
                 'Structured Learning Facts (${topic.facts.length})',
                 style: theme.textTheme.titleMedium,

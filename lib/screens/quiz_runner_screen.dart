@@ -276,6 +276,27 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
             ),
         ],
       ),
+      bottomNavigationBar: _feedbackStatus == null
+          ? null
+          : SafeArea(
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerLow,
+                  border: Border(top: BorderSide(color: scheme.outlineVariant)),
+                ),
+                child: FilledButton.icon(
+                  onPressed: _advanceOrFinish,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                  icon: Icon(
+                    isLast ? Icons.flag_outlined : Icons.arrow_forward,
+                  ),
+                  label: Text(isLast ? 'View Results' : 'Next Question'),
+                ),
+              ),
+            ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: <Widget>[
@@ -356,12 +377,6 @@ class _QuizRunnerScreenState extends State<QuizRunnerScreen> {
               status: _feedbackStatus!,
               explanation: question.explanation,
               correctAnswer: question.correctAnswer,
-            ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: _advanceOrFinish,
-              icon: Icon(isLast ? Icons.flag_outlined : Icons.arrow_forward),
-              label: Text(isLast ? 'View Results' : 'Next Question'),
             ),
           ],
         ],

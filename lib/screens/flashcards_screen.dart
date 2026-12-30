@@ -189,32 +189,37 @@ class _FlashcardsScreenState extends State<FlashcardsScreen> {
                   ),
                   if (!_isCompleted) ...<Widget>[
                     const SizedBox(height: 16),
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: _handleReviewAgain,
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: feedback.warning,
-                              side: BorderSide(color: feedback.warning),
+                    SafeArea(
+                      top: false,
+                      child: Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: _handleReviewAgain,
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size.fromHeight(48),
+                                foregroundColor: feedback.warning,
+                                side: BorderSide(color: feedback.warning),
+                              ),
+                              icon: const Icon(Icons.replay),
+                              label: const Text('Review Again'),
                             ),
-                            icon: const Icon(Icons.replay),
-                            label: const Text('Review Again'),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: FilledButton.icon(
-                            onPressed: _handleGotIt,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: feedback.success,
-                              foregroundColor: feedback.onSuccess,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: FilledButton.icon(
+                              onPressed: _handleGotIt,
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size.fromHeight(48),
+                                backgroundColor: feedback.success,
+                                foregroundColor: feedback.onSuccess,
+                              ),
+                              icon: const Icon(Icons.check_circle_outline),
+                              label: const Text('Got It'),
                             ),
-                            icon: const Icon(Icons.check_circle_outline),
-                            label: const Text('Got It'),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ],
